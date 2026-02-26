@@ -48,6 +48,9 @@ class PostController extends Controller
 
     public function update(Request $request, string $id)
     {
+        // if user is not the owner of the post, throw 403
+        abort_if(!$request->user()->can('update', \App\Models\Post::class), 403);
+
         $post = $this->postRepository->find($id);
         if (!$post) {
             return response()->json(['message' => 'Post not found'], 404);
@@ -68,6 +71,9 @@ class PostController extends Controller
 
     public function destroy(string $id)
     {
+        // if user is not the owner of the post, throw 403
+        abort_if(!$this->postRepository->find($id)->user_id === auth()->user()->id, 403);
+
         $post = $this->postRepository->find($id);
         if (!$post) {
             return response()->json(['message' => 'Post not found'], 404);
