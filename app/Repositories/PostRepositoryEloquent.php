@@ -2,51 +2,48 @@
 
 namespace App\Repositories;
 
-use Illuminate\Support\Collection;
+use App\Models\Post;
 
 class PostRepositoryEloquent implements PostRepository
 {
-    protected $posts;
+    protected $model;
 
-    public function __construct()
+    public function __construct(Post $post)
     {
-        // In a real app, inject the Post model here
-        $this->posts = collect();
+        $this->model = $post;
     }
 
     public function all()
     {
-        return $this->posts;
+        return $this->model->all();
     }
 
     public function find($id)
     {
-        return $this->posts->firstWhere('id', $id);
+        return $this->model->find($id);
     }
 
     public function create(array $data)
     {
-        $data['id'] = $this->posts->count() + 1;
-        $this->posts->push($data);
-        return $data;
+        return $this->model->create($data);
     }
 
     public function update($id, array $data)
     {
         $post = $this->find($id);
         if ($post) {
-            $updated = array_merge($post, $data);
-            $this->posts = $this->posts->map(function ($item) use ($id, $updated) {
-                return $item['id'] == $id ? $updated : $item;
-            });
-            return $updated;
+            $post->update($data);
+            return $post;
         }
         return null;
     }
 
     public function delete($id)
     {
-        $this->posts = $this->posts->reject(fn($item) => $item['id'] == $id);
-        return true;
+        $post = $this->find($id);
+        if ($post) {
+            return $post->delete();
+        }
+        return false;
     }
 }
