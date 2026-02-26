@@ -46,4 +46,11 @@ class PostRepositoryEloquent implements PostRepository
         }
         return false;
     }
+
+    public function getByUserWithCursorPagination($userId)
+    {
+        return $this->model->where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->cursorPaginate(10);
+    }
 }

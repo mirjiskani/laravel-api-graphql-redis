@@ -15,9 +15,9 @@ class PostController extends Controller
         $this->postRepository = $postRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $posts = $this->postRepository->all();
+        $posts = $this->postRepository->getByUserWithCursorPagination($request->user()->id);
         return response()->json($posts);
     }
 
